@@ -1,0 +1,35 @@
+{
+   "name": "supply_chain_system",
+   "version": "1.0.0",
+   "description": "Supply chain management system server",
+   "main": "index.js",
+   "keywords": [
+      "express"
+   ],
+   "author": "@cyberDevv",
+   "scripts": {
+      "dev": "nodemon ./index.js --exec babel-node -e js",
+      "start": "babel-node ./index.js",
+      "start:pm2": "pm2 start npm -- run start"
+   },
+   "devDependencies": {
+      "nodemon": "^2.0.22"
+   },
+   "dependencies": {
+      "babel-cli": "^6.26.0",
+      "babel-preset-env": "^1.7.0",
+      "babel-preset-stage-0": "^6.24.1",
+      "bcrypt": "^5.1.0",
+      "cors": "^2.8.5",
+      "dotenv": "^16.0.3",
+      "express": "^4.18.2",
+      "express-async-errors": "^3.1.1",
+      "express-async-handler": "^1.2.0",
+      "helmet": "^7.0.0",
+      "http-status-codes": "^2.2.0",
+      "jsonwebtoken": "^9.0.0",
+      "mongoose": "^7.3.3",
+      "winston": "^3.8.2",
+      "xss-clean": "^0.1.1"
+   }
+}

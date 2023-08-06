@@ -1,0 +1,41 @@
+Arguments: 
+  /var/lib/snapd/snap/node/7346/bin/node /var/lib/snapd/snap/node/7346/bin/yarn.js add bcrypt body-parser cors dotenv express express-async-errors express-async-handler helmet http-status-codes jsonwebtoken mongoose nodemon winston xss-cl
+
+PATH: 
+  /usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/var/lib/snapd/snap/bin:/opt/rocm/bin:/opt/rocm/rocprofiler/bin:/opt/rocm/opencl/bin:/opt/rocm/hip/bin:/opt/rocm/bin:/opt/rocm/rocprofiler/bin:/opt/rocm/opencl/bin:/opt/rocm/hip/bin:/home/Hyee/.spicetify:/opt/rocm/bin:/opt/rocm/rocprofiler/bin:/opt/rocm/opencl/bin:/opt/rocm/hip/bin:/home/Hyee/.spicetify
+
+Yarn version: 
+  1.22.19
+
+Node version: 
+  16.20.0
+
+Platform: 
+  linux x64
+
+Trace: 
+  Error: https://registry.yarnpkg.com/xss-cl: Not found
+      at Request.params.callback [as _callback] (/var/lib/snapd/snap/node/7346/lib/cli.js:66145:18)
+      at Request.self.callback (/var/lib/snapd/snap/node/7346/lib/cli.js:140890:22)
+      at Request.emit (node:events:513:28)
+      at Request.<anonymous> (/var/lib/snapd/snap/node/7346/lib/cli.js:141862:10)
+      at Request.emit (node:events:513:28)
+      at IncomingMessage.<anonymous> (/var/lib/snapd/snap/node/7346/lib/cli.js:141784:12)
+      at Object.onceWrapper (node:events:627:28)
+      at IncomingMessage.emit (node:events:525:35)
+      at endReadableNT (node:internal/streams/readable:1358:12)
+      at processTicksAndRejections (node:internal/process/task_queues:83:21)
+
+npm manifest: 
+  {
+    "name": "backend",
+    "version": "1.0.0",
+    "main": "index.js",
+    "license": "MIT"
+  }
+
+yarn manifest: 
+  No manifest
+
+Lockfile: 
+  No lockfile
