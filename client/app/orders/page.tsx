@@ -113,7 +113,7 @@ const Page = () => {
          <div className='mt-8 between'>
             <h4 className='text-lg font-medium tracking-wider'>All Orders</h4>
             <Button className='btn' variant='contained' startIcon={<AddIcon />}>
-               Create new
+               Create new Order
             </Button>
          </div>
 
