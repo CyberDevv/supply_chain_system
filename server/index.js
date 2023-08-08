@@ -13,6 +13,7 @@ import {
 import connectDB from './utils/dbConnect';
 import logger from './utils/winston';
 import('express-async-errors');
+import authRoutes from './routes/auth.routes';
 
 dotenv.config();
 const app = express();
@@ -32,7 +33,7 @@ app.use(requestLogger);
 
 // routes
 app.use('/ping', (req, res) => res.json({ msg: 'pong' }));
-//
+app.use('/auth', authRoutes);
 app.use(error404);
 
 // error handler

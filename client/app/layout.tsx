@@ -8,6 +8,7 @@ import {
    StyledEngineProvider,
    ThemeProvider,
 } from '@mui/material';
+import { usePathname } from 'next/navigation';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -48,15 +49,25 @@ export default function RootLayout({
 }: {
    children: React.ReactNode;
 }) {
+   const pathname = usePathname();
+
    return (
       <html lang='en'>
          <body className={`${inter.className} start-start`}>
             <ThemeProvider theme={theme}>
                <StyledEngineProvider injectFirst>
-                  <Sidebar />
-                  <main className='w-full h-[calc(100vh-80px)] p-10 m-10 bg-gray-800 rounded-3xl'>
-                     {children}
-                  </main>
+                  {pathname.includes('auth') ? (
+                     <main className='w-full'>
+                        {children}
+                     </main>
+                  ) : (
+                     <>
+                        <Sidebar />
+                        <main className='w-full h-[calc(100vh-80px)] p-10 m-10 bg-gray-800 rounded-3xl'>
+                           {children}
+                        </main>
+                     </>
+                  )}
                </StyledEngineProvider>
             </ThemeProvider>
          </body>
