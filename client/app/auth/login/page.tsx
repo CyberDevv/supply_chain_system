@@ -33,7 +33,10 @@ const Page = () => {
             setEmail('');
             setPassword('');
 
-            handleOpen(res?.data?.message, 'success');
+            handleOpen('Login successful', 'success');
+
+            // save user token to localstorage
+            localStorage.setItem('user', JSON.stringify(res?.data));
 
             // redirect to login page
             router.push('/');

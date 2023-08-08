@@ -38,15 +38,14 @@ export const login = asyncHandler(async (req, res) => {
             expiresIn: '30d',
          }
       ),
-      userEmail: user.email,
-      userFirstName: user.firstName,
-      userLastName: user.lastName,
+      userDetails: { email: user.email, name: user.name },
    });
 });
 
 // register controller
 export const register = asyncHandler(async (req, res) => {
-   const { name, email, companyName, password, confirmPassword, role } = req.body;
+   const { name, email, companyName, password, confirmPassword, role } =
+      req.body;
 
    // compare password
    if (password !== confirmPassword)
@@ -63,7 +62,7 @@ export const register = asyncHandler(async (req, res) => {
       email,
       hashPassword: bcrypt.hashSync(password, 14),
       role: role.toLowerCase(),
-      companyName
+      companyName,
    }).save();
 
    newUser.hashPassword = undefined;
