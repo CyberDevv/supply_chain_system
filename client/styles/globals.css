@@ -13,7 +13,16 @@ body {
 
 @layer utilities {
    .container_fluid {
-      @apply container mx-auto px-8 md:px-12 lg:px-16 xl:px-20;
+      @apply container mx-auto px-8;
+   }
+
+   .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+   }
+
+   .hide-scrollbar {
+      -ms-overflow-style: none; /* IE and Edge */
+      scrollbar-width: none; /* Firefox */
    }
 
    /* Rows */
@@ -101,7 +110,8 @@ body {
    .col-between {
       @apply flex flex-col items-start justify-between;
    }
-   .col-start-center {
-      @apply flex flex-col items-center justify-start;
-   }
+}
+
+input {
+  color-scheme: dark;
 }

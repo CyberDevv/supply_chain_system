@@ -1,67 +1,58 @@
-'use client';
-
 import { Input } from '@/components/Input';
-import { useToast } from '@/components/hooks/useToast';
+import Auth from '@/components/layout/Auth';
 import { LoadingButton } from '@mui/lab';
-import MuiAlert, { AlertProps } from '@mui/material/Alert';
-import Snackbar from '@mui/material/Snackbar';
+import { TextField } from '@mui/material';
 import axios from 'axios';
-import { useRouter } from 'next/navigation';
-import React, { MouseEventHandler } from 'react';
+import Router from 'next/router';
+import React from 'react';
+import { toast } from 'react-toastify';
 
-const Page = () => {
-   const router = useRouter();
-   
+const Register = () => {
    const [email, setEmail] = React.useState<string>('');
    const [password, setPassword] = React.useState<string>('');
    const [confirmPassword, setConfirmPassword] = React.useState<string>('');
    const [role, setRole] = React.useState<string>('');
    const [name, setName] = React.useState<string>('');
    const [companyName, setCompanyName] = React.useState<string>('');
-   const [loading, setLoading] = React.useState(false);
+   const [loading, setLoading] = React.useState<boolean>(false);
 
-   const { handleOpen, Toast } = useToast();
-
-   const handleSubmit = (
-      e: React.MouseEvent<HTMLButtonElement, MouseEvent>
-   ): void => {
-      e.preventDefault();
+   const handleSubmit = (event: React.FormEvent) => {
+      event?.preventDefault();
 
       setLoading(true);
 
+      // validate inputs
+      if (!name || !email || !password || !confirmPassword) {
+         return toast.error('Fill all empty inputs');
+      }
+
+      // check if password matches
+      if (password !== confirmPassword) {
+         return toast.error('Password do not match!');
+      }
+
       axios
-         .post(`${process.env.NEXT_PUBLIC_BASE_URL}/auth/register`, {
-            name: name,
-            email: email,
-            companyName: companyName,
-            password: password,
-            confirmPassword: confirmPassword,
-            role: role,
-         })
+         .post('/api/auth/register', { name, email, password })
          .then((res) => {
+            toast.success(res?.data?.msg);
+
+            Router.push('/auth/login');
+
             setName('');
             setEmail('');
-            setCompanyName('');
             setPassword('');
             setConfirmPassword('');
-            setRole('');
-
-            handleOpen(res?.data?.message, 'success');
-
-            // redirect to login page
-            router.push('/auth/login');
             setLoading(false);
          })
          .catch((err) => {
-            handleOpen(err.response?.data?.error?.msg, 'error');
+            console.log('Error ==>', err?.response?.data);
+            toast.error(err?.response?.data?.error);
             setLoading(false);
          });
    };
 
    return (
-      <>
-         <Toast />
-
+      <Auth title='Sign Up' handleSubmit={handleSubmit} loading={loading}>
          <Input
             label='Name'
             placeholder='Name'
@@ -105,16 +96,8 @@ const Page = () => {
             type='password'
             value={confirmPassword}
          />
-
-         <LoadingButton
-            loading={loading}
-            className='block w-full bg-violet-400 hover:bg-violet-500 transition-colors text-center text-gray-900 font-semibold p-3 rounded-md border-[none]'
-            onClick={handleSubmit}
-         >
-            Sign up
-         </LoadingButton>
-      </>
+      </Auth>
    );
 };
 
-export default Page;
+export default Register;
