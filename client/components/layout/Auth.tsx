@@ -9,7 +9,7 @@ import { Id } from 'react-toastify';
 type AuthProps = {
    children: React.ReactNode;
    title: string;
-   handleSubmit: (event: React.FormEvent) => Id | undefined;
+   handleSubmit: (event: React.FormEvent) => void;
    loading: boolean;
 };
 

@@ -1,7 +1,4 @@
-import User from '@/models/user';
-import dbConnect from '@/utils/dbConnect';
-import bcrypt from 'bcrypt';
-import { StatusCodes } from 'http-status-codes';
+import axios from 'axios';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
 type Data = {
@@ -13,31 +10,26 @@ export default async function handler(
    req: NextApiRequest,
    res: NextApiResponse<Data>
 ) {
-   const { name, email, password } = req.body;
+   const { email, password, confirmPassword, name, companyName } = req.body;
 
-   await dbConnect();
-
-   try {
-      // check if email already exists
-      const user = await User.findOne({ email });
-
-      if (user) {
-         res.status(StatusCodes.BAD_REQUEST).json({
-            error: 'User already exists',
-         });
-         return;
-      }
-
-      await User.create({
+   axios
+      .post(`${process.env.NEXT_PUBLIC_BASE_URL}/auth/register`, {
          name,
          email,
-         hashPassword: bcrypt.hashSync(password, 14),
+         companyName,
+         password,
+         confirmPassword,
+      })
+      .then((response) => {
+         // console.log('Response from server >>>>', response.data)
+         res.status(response.status).json(response.data);
+      })
+      .catch((err) => {
+         if (err) {
+            console.log('Error from server >>>>', err.response?.data);
+            res.status(err?.response?.status).send(err?.response?.data);
+         } else {
+            console.log('Error from server >>>>', err);
+         }
       });
-
-      res.status(StatusCodes.CREATED).json({
-         msg: 'User created successfully',
-      });
-   } catch (error) {
-      res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ error: error });
-   }
 }

@@ -4,14 +4,14 @@ import Auth from '@/components/layout/Auth';
 import axios from 'axios';
 import Router from 'next/router';
 import React from 'react';
-import { toast } from 'react-toastify';
+import { setCookie } from 'nookies';
 
 const Login = () => {
    const [email, setEmail] = React.useState('admin@test.com');
    const [password, setPassword] = React.useState('string');
    const [loading, setLoading] = React.useState<boolean>(false);
 
-   const { handleOpen } = useToast();
+   const { handleOpen, Toast } = useToast();
 
    const handleSubmit = (event: React.FormEvent) => {
       event?.preventDefault();
@@ -26,8 +26,19 @@ const Login = () => {
       axios
          .post('/api/auth/login', { email, password })
          .then((res) => {
-            // set userId to storage
-            localStorage.setItem('userId', res?.data?.userId);
+            // set userDetails to storage
+            localStorage.setItem(
+               'userDetails',
+               JSON.stringify(res?.data?.userDetails)
+            );
+
+            // set token to cookies
+            setCookie(null, '_token', res.data.token, {
+               expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+               path: '/',
+            });
+
+            handleOpen('redirecting...', 'success');
 
             Router.push('/');
 
@@ -37,13 +48,15 @@ const Login = () => {
          })
          .catch((err) => {
             console.log('Error ==>', err?.response?.data);
-            toast.error(err?.response?.data?.error);
+            handleOpen(err?.response?.data?.error?.msg, 'error');
             setLoading(false);
          });
    };
 
    return (
       <Auth title='Sign In' handleSubmit={handleSubmit} loading={loading}>
+         <Toast />
+
          <Input
             label='Email'
             placeholder='name@exmple.com'

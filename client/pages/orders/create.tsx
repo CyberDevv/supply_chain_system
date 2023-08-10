@@ -1,47 +1,51 @@
+import { useToast } from '@/components/hooks/useToast';
 import Layout from '@/components/layout';
 import { LoadingButton } from '@mui/lab';
 import { Button, Dialog } from '@mui/material';
 import axios from 'axios';
+import { useRouter } from 'next/router';
 import React from 'react';
-import { toast } from 'react-toastify';
 import { v4 as uuidv4 } from 'uuid';
-import { web3Init } from '../../utils/Web3Init';
 import { Input } from '../profile';
 
 const Create = () => {
    const [open, setOpen] = React.useState(false);
-   const [title, setTitle] = React.useState('Election 1');
-   const [startDate, setStartDate] = React.useState('');
-   const [endDate, setEndDate] = React.useState('');
-   const [candidateName, setCandidateName] = React.useState('Candidate 1');
-   const [candidateDept, setCandidateDept] = React.useState('Computer Science');
-   const [quote, setQuote] = React.useState('Election is the best');
-   const [campaign, setCampaign] = React.useState('I will do my best');
+   const [customerName, setCustomerName] = React.useState('');
+   const [customerEmail, setCustomerEmail] = React.useState('');
+   const [shippingAddress, setshippingAddress] = React.useState('');
+   const [orderDate, setorderDate] = React.useState('');
+   const [paymentMethod, setpaymentMethod] = React.useState('');
+   const [orderStatus, setorderStatus] = React.useState('');
+   const [productName, setProductName] = React.useState('');
+   const [productQuantity, setProductQuantity] = React.useState('');
+   const [productPrice, setProductPrice] = React.useState('');
    const [contractAddress, setContractAddress] = React.useState('');
    const [abi, setAbi] = React.useState([]);
    const [isLoading, setIsLoading] = React.useState(false);
 
-   const [candidates, setCandidates] = React.useState<any[]>([]);
+   const router = useRouter();
+
+   const [products, setProducts] = React.useState<any[]>([]);
+
+   const { handleOpen, Toast } = useToast();
 
    const handleClose = () => {
       setOpen(false);
    };
 
-   const handleAddCandidate = () => {
-      setCandidates([
-         ...candidates,
+   const handleAddProduct = () => {
+      setProducts([
+         ...products,
          {
-            candidateName,
-            department: candidateDept,
-            quote,
-            campainPromise: campaign,
+            name: productName,
+            quantity: productQuantity,
+            price: productPrice,
          },
       ]);
 
-      setCandidateName('');
-      setCandidateDept('');
-      setQuote('');
-      setCampaign('');
+      setProductName('');
+      setProductQuantity('');
+      setProductPrice('');
 
       setOpen(false);
    };
@@ -49,84 +53,97 @@ const Create = () => {
    const handleCreateElection = async () => {
       setIsLoading(true);
 
-      if (!title || !startDate || !endDate || candidates.length === 0) {
-         toast.error('Please fill in all the fields');
+      if (
+         !customerName ||
+         !customerEmail ||
+         !shippingAddress ||
+         !orderDate ||
+         !paymentMethod ||
+         !orderStatus ||
+         products.length === 0
+      ) {
+         handleOpen('Please fill in all the fields', 'error');
          setIsLoading(false);
          return;
       }
 
       try {
-         const { userAddress, nonce, contract, web3 } : any = await web3Init(
-            setContractAddress,
-            setAbi,
-            abi,
-            contractAddress
-         );
+         // const { userAddress, nonce, contract, web3 }: any = await web3Init(
+         //    setContractAddress,
+         //    setAbi,
+         //    abi,
+         //    contractAddress
+         // );
 
-         // extract candidate names
-         const candidateNames = [];
-         for (let i = 0; i < candidates.length; i++) {
-            candidateNames.push(candidates[i].candidateName);
+         // extract product names
+         const productNames = [];
+         for (let i = 0; i < products.length; i++) {
+            productNames.push(products[i].productName);
          }
 
-         // Convert the start and end dates to timestamps
-         const startDatetamp = Math.floor(new Date(startDate).getTime() / 1000);
-         const endDatetamp = Math.floor(new Date(endDate).getTime() / 1000);
+         // Convert the orderDate to timestamps
+         const orderDatetamp = Math.floor(new Date(orderDate).getTime() / 1000);
 
-         const electionId = uuidv4();
+         const orderId = uuidv4();
 
          // Create the transaction object
-         const transaction = {
-            from: userAddress,
-            to: contractAddress,
-            nonce: nonce,
-            // gas: 200000,
-            data: contract.methods
-               ?.createElection(
-                  title,
-                  startDatetamp,
-                  endDatetamp,
-                  candidateNames,
-                  electionId
-               )
-               .encodeABI(),
-         };
+         // const transaction = {
+         //    from: userAddress,
+         //    to: contractAddress,
+         //    nonce: nonce,
+         //    // gas: 200000,
+         //    data: contract.methods
+         //       ?.createElection(
+         //          title,
+         //          startDatetamp,
+         //          endDatetamp,
+         //          productNames,
+         //          orderId
+         //       )
+         //       .encodeABI(),
+         // };
 
-         // Sign the transaction using Metamask
-         await web3.eth
-            .sendTransaction(transaction)
-            .then(async (res) => {
-               await axios
-                  .post('/api/election/create', {
-                     electionId,
-                     title,
-                     startTime: startDate,
-                     endTime: endDate,
-                     candidates,
-                  })
-                  .then((res) => {
-                     setIsLoading(false);
-                     toast.success('Election created successfully');
+         // // Sign the transaction using Metamask
+         // await web3.eth
+         // .sendTransaction(transaction)
+         // .then(async (res) => {
+         await axios
+            .post('/api/order/create', {
+               orderId,
+               customerName,
+               customerEmail,
+               shippingAddress,
+               orderDate: orderDatetamp,
+               paymentMethod,
+               orderStatus,
+               products,
+            })
+            .then((res) => {
+               setIsLoading(false);
+               handleOpen('Order created successfully', 'success');
 
-                     setTitle('');
-                     setStartDate('');
-                     setEndDate('');
-                     setCandidates([]);
-                  })
-                  .catch((err) => {
-                     console.log(err);
-                     setIsLoading(false);
-                     toast.error(err?.response?.data?.error?.message);
-                  });
+               setCustomerName('');
+               setCustomerEmail('');
+               setshippingAddress('');
+               setorderDate('');
+               setpaymentMethod('');
+               setorderStatus('');
+               setProducts([]);
             })
             .catch((err) => {
                console.log(err);
                setIsLoading(false);
-               toast.error('Something went wrong');
+               handleOpen(err?.response?.data?.error?.msg, 'error');
             });
+         // })
+         // .catch((err) => {
+         // console.log(err);
+         // setIsLoading(false);
+         // handleOpen('Something went wrong', 'error');
+         // });
       } catch (error: any) {
          if (error) {
-            toast.error(error?.response?.data?.error);
+            handleOpen(error?.response?.data?.error?.msg, 'error');
 
             setIsLoading(false);
             console.log(error);
@@ -135,60 +152,98 @@ const Create = () => {
    };
 
    return (
-      <Layout title='Create Election' requireMetaMask>
+      <Layout
+         title='Create Election'
+         // requireMetaMask
+      >
+         <Toast />
          <section className='pt-10'>
-            <h4 className='text-3xl font-bold tracking-wide text-gray-200'>
-               Create New Election
-            </h4>
-            <p className='mt-4 text-base text-gray-400'>
-               Create a new election
-            </p>
+            <Button
+               onClick={() => router.back()}
+               className='px-4 py-1 mb-8 text-sm font-semibold text-gray-400 normal-case rounded-md'
+            >
+               Back
+            </Button>
 
-            <form className='px-10 py-20 mt-10 space-y-10 bg-gray-800 rounded-md'>
-               <Input
-                  label='Title'
-                  placeholder='Election Title'
-                  type='text'
-                  value={title}
-                  setValue={setTitle}
-               />
+            <h4 className='text-3xl font-bold tracking-wide text-gray-200'>
+               Create New Order
+            </h4>
+            <p className='mt-4 text-base text-gray-400'>Create a new order</p>
+
+            <form className='py-10 space-y-10 '>
+               <div className='grid grid-cols-2 gap-x-20'>
+                  <Input
+                     label='Customer Name'
+                     placeholder='Customer Name'
+                     type='text'
+                     value={customerName}
+                     setValue={setCustomerName}
+                  />
+                  <Input
+                     label='Customer Email'
+                     placeholder='custormer@example.com'
+                     type='email'
+                     value={customerEmail}
+                     setValue={setCustomerEmail}
+                  />
+               </div>
 
                <div className='grid grid-cols-2 gap-x-20'>
                   <Input
-                     label='Start Date'
-                     type='datetime-local'
-                     value={startDate}
-                     setValue={setStartDate}
+                     label='Shipping Address'
+                     placeholder='Shipping Address'
+                     type='text'
+                     value={shippingAddress}
+                     setValue={setshippingAddress}
                   />
                   <Input
-                     label='End Date'
+                     label='Order Date'
                      type='datetime-local'
-                     value={endDate}
-                     setValue={setEndDate}
+                     value={orderDate}
+                     setValue={setorderDate}
+                  />
+               </div>
+
+               <div className='grid grid-cols-2 gap-x-20'>
+                  <Input
+                     label='Payment Method'
+                     value={paymentMethod}
+                     setValue={setpaymentMethod}
+                     select={[
+                        'Payment on Delivery',
+                        'Bank Transfer',
+                        'Card Payment',
+                     ]}
+                  />
+                  <Input
+                     label='Order Status'
+                     value={orderStatus}
+                     setValue={setorderStatus}
+                     select={['pending', 'processing', 'shipped', 'delivered']}
                   />
                </div>
 
                <div>
                   <div className='mt-2 space-x-4 between'>
-                     <h5 className='font-bold'>Candidates</h5>
+                     <h5 className='font-bold'>Products</h5>
 
                      <Button
                         onClick={() => setOpen(true)}
                         className='px-4 py-2 text-sm font-semibold text-gray-200 normal-case rounded-md bg-primary'
                      >
-                        Add Candidate
+                        Add Products
                      </Button>
                   </div>
 
                   <div className='mt-4'>
-                     {candidates.length === 0 ? (
+                     {products.length === 0 ? (
                         <p className='mt-4 text-center text-gray-200'>
-                           No candidates added
+                           No products added
                         </p>
                      ) : (
                         <div className='grid w-full grid-cols-3 gap-10 mt-4'>
-                           {candidates
-                              .map((candidate, index) => (
+                           {products
+                              .map((product, index) => (
                                  <div
                                     key={index}
                                     className='p-8 bg-gray-700 rounded-lg col-center'
@@ -196,10 +251,13 @@ const Create = () => {
                                     <div className='w-24 h-24 bg-gray-600 rounded-full min-w-fit' />
                                     <div>
                                        <h5 className='mt-2 text-lg font-bold text-center text-gray-200'>
-                                          {candidate.candidateName}
+                                          {product.name}
                                        </h5>
                                        <p className='mt-1 text-center text-gray-200'>
-                                          {candidate.department}
+                                          Quantity: {product.quantity}
+                                       </p>
+                                       <p className='mt-1 text-center text-gray-200'>
+                                          Price: {product.price}
                                        </p>
                                     </div>
                                     <Button
@@ -239,36 +297,28 @@ const Create = () => {
                   </div>
                   <div className='w-20 h-20 bg-gray-700 rounded-full min-w-fit' />
                   <Input
-                     label='Candidate Name'
-                     placeholder='John Doe'
+                     label='Product Name'
+                     placeholder='Nike Shoes'
                      type='text'
-                     value={candidateName}
-                     setValue={setCandidateName}
+                     value={productName}
+                     setValue={setProductName}
                   />
                   <Input
-                     label='Department'
-                     type='text'
-                     placeholder='Computer Science'
-                     value={candidateDept}
-                     setValue={setCandidateDept}
+                     label='Quantity'
+                     type='number'
+                     placeholder='2'
+                     value={productQuantity}
+                     setValue={setProductQuantity}
                   />
                   <Input
-                     label='Quote'
-                     type='text'
-                     placeholder='Vote for me!'
-                     value={quote}
-                     setValue={setQuote}
-                  />
-                  <Input
-                     label='Campaign Promise'
-                     type='text'
-                     placeholder='I will ...'
-                     textarea
-                     value={campaign}
-                     setValue={setCampaign}
+                     label='Price'
+                     type='number'
+                     placeholder='400'
+                     value={productPrice}
+                     setValue={setProductPrice}
                   />
                   <Button
-                     onClick={handleAddCandidate}
+                     onClick={handleAddProduct}
                      className='px-6 py-2 text-sm font-semibold text-gray-200 normal-case rounded-md bg-primary'
                   >
                      Add

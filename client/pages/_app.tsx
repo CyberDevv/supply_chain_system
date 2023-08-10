@@ -45,7 +45,6 @@ export default function App({ Component, pageProps }: AppProps) {
             <StyledEngineProvider injectFirst>
                <main>
                   <Component {...pageProps} />
-                  <Toast />
                </main>
             </StyledEngineProvider>
          </ThemeProvider>

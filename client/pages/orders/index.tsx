@@ -1,35 +1,46 @@
 import Layout from '@/components/layout';
-import Election from '@/models/Election';
-import dbConnect from '@/utils/dbConnect';
+import { swrfetcher } from '@/utils/swrFetcher';
+import AddIcon from '@mui/icons-material/Add';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import { Box, Button } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
 import { DataGrid, GridActionsCellItem, GridColDef } from '@mui/x-data-grid';
 import moment from 'moment';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import React from 'react';
+import useSwr from 'swr';
 
 type Repo = {
    name: string;
    stargazers_count: number;
 };
 
-const ElectionOverview = ({ elections }: any) => {
+const OrderOverview = ({ elections }: any) => {
    const router = useRouter();
 
-   const rows = [
-      {
-         id: 1,
-         orderId: '12332',
-         custermerName: 'Ojo Adebowale',
-         phone: '08012345678',
-         origin: 'Ilorin',
-         destination: 'Ibadan',
-         price: '5000',
-         date: '5th August, 2023',
-         status: 'Delivered',
-      },
-   ];
+   const { data } = useSwr(`/api/order/orderList`, swrfetcher);
+
+   const rows = data
+      ? data?.map((row, index) => {
+           let productQuantity = 0;
+           row?.products?.map((product: any) => {
+              productQuantity += product?.quantity;
+              return productQuantity;
+           });
+
+           return {
+              id: index + 1,
+              orderId: row?.orderId,
+              custermerName: row?.customerName,
+              email: row?.customerEmail,
+              destination: row?.shippingAddress,
+              method: row?.paymentMethod,
+              quantity: productQuantity,
+              date: row?.orderDate,
+              status: row?.orderStatus,
+           };
+        })
+      : [];
 
    // datagrid columns
    const columns: GridColDef[] = [
@@ -48,16 +59,9 @@ const ElectionOverview = ({ elections }: any) => {
          flex: 1,
       },
       {
-         field: 'phone',
-         headerName: 'Phone Number',
-         type: 'number',
+         field: 'email',
+         headerName: 'Customer Email',
          sortable: false,
-         minWidth: 100,
-         flex: 1,
-      },
-      {
-         field: 'origin',
-         headerName: 'Origin',
          minWidth: 100,
          flex: 1,
       },
@@ -68,8 +72,14 @@ const ElectionOverview = ({ elections }: any) => {
          flex: 1,
       },
       {
-         field: 'price',
-         headerName: 'Price',
+         field: 'method',
+         headerName: 'Payment Method',
+         minWidth: 100,
+         flex: 1,
+      },
+      {
+         field: 'quantity',
+         headerName: 'Products Quantity',
          type: 'number',
          minWidth: 100,
          flex: 1,
@@ -98,13 +108,15 @@ const ElectionOverview = ({ elections }: any) => {
                <h4 className='text-lg font-medium tracking-wider'>
                   All Orders
                </h4>
-               <Button
-                  className='btn'
-                  variant='contained'
-                  startIcon={<AddIcon />}
-               >
-                  Create new Order
-               </Button>
+               <Link href='/orders/create'>
+                  <Button
+                     className='btn'
+                     variant='contained'
+                     startIcon={<AddIcon />}
+                  >
+                     Create new Order
+                  </Button>
+               </Link>
             </div>
 
             <Box sx={{ minWidth: '000%' }} className='mt-10'>
@@ -123,7 +135,7 @@ const ElectionOverview = ({ elections }: any) => {
                   editMode='row'
                   sx={{
                      '& .MuiDataGrid-columnHeaders': {
-                        backgroundColor: 'rgb(31 41 28 )',
+                        backgroundColor: 'rgb(55 65 81)',
                         fontWeight: '700',
                         fontSize: '1rem',
                      },
@@ -136,4 +148,4 @@ const ElectionOverview = ({ elections }: any) => {
    );
 };
 
-export default ElectionOverview;
+export default OrderOverview;
