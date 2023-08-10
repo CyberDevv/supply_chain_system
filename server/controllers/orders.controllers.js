@@ -6,6 +6,7 @@ import Orders from '../models/order.models';
 //  create order controller
 export const createOrder = asyncHandler(async (req, res) => {
    const {
+      orderId,
       customerName,
       customerEmail,
       shippingAddress,
@@ -20,6 +21,7 @@ export const createOrder = asyncHandler(async (req, res) => {
       throw new BadRequestError('No order items');
    } else {
       const order = new Orders({
+         orderId,
          customerName,
          customerEmail,
          shippingAddress,
@@ -47,56 +49,56 @@ export const getAllOrders = asyncHandler(async (req, res) => {
 
 //  get an order controller
 export const getOrder = asyncHandler(async (req, res) => {
-    const { orderId } = req.params;
-    const { _id } = req.user;
-  
-    const order = await Orders.findById(orderId);
-  
-    if (order) {
-        if (order.user.toString() === _id.toString()) {
-          res.json(order);
-        } else {
-          throw new UnauthenticatedError('Not authorized to access this order');
-        }
-    } else {
-        throw new BadRequestError('Order not found');
-    }
+   const { orderId } = req.params;
+   const { _id } = req.user;
+
+   const order = await Orders.findById(orderId);
+
+   if (order) {
+      if (order.user.toString() === _id.toString()) {
+         res.json(order);
+      } else {
+         throw new UnauthenticatedError('Not authorized to access this order');
+      }
+   } else {
+      throw new BadRequestError('Order not found');
+   }
 });
 
 //  update order controller
 export const updateOrder = asyncHandler(async (req, res) => {
-    const { orderId } = req.params;
-    const { _id } = req.user;
-  
-    const order = await Orders.findById(orderId);
-  
-    if (order) {
-        if (order.user.toString() === _id.toString()) {
-          const {
-              customerName,
-              customerEmail,
-              shippingAddress,
-              orderDate,
-              paymentMethod,
-              orderStatus,
-              products,
-          } = req.body;
-  
-          order.customerName = customerName || order.customerName;
-          order.customerEmail = customerEmail || order.customerEmail;
-          order.shippingAddress = shippingAddress || order.shippingAddress;
-          order.orderDate = orderDate || order.orderDate;
-          order.paymentMethod = paymentMethod || order.paymentMethod;
-          order.orderStatus = orderStatus || order.orderStatus;
-          order.products = products || order.products;
-  
-          const updatedOrder = await order.save();
-  
-          res.json(updatedOrder);
-        } else {
-          throw new UnauthenticatedError('Not authorized to update this order');
-        }
-    } else {
-        throw new BadRequestError('Order not found');
-    }
+   const { orderId } = req.params;
+   const { _id } = req.user;
+
+   const order = await Orders.findById(orderId);
+
+   if (order) {
+      if (order.user.toString() === _id.toString()) {
+         const {
+            customerName,
+            customerEmail,
+            shippingAddress,
+            orderDate,
+            paymentMethod,
+            orderStatus,
+            products,
+         } = req.body;
+
+         order.customerName = customerName || order.customerName;
+         order.customerEmail = customerEmail || order.customerEmail;
+         order.shippingAddress = shippingAddress || order.shippingAddress;
+         order.orderDate = orderDate || order.orderDate;
+         order.paymentMethod = paymentMethod || order.paymentMethod;
+         order.orderStatus = orderStatus || order.orderStatus;
+         order.products = products || order.products;
+
+         const updatedOrder = await order.save();
+
+         res.json(updatedOrder);
+      } else {
+         throw new UnauthenticatedError('Not authorized to update this order');
+      }
+   } else {
+      throw new BadRequestError('Order not found');
+   }
 });

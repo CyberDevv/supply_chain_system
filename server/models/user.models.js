@@ -16,11 +16,6 @@ const UserSchema = new mongoose.Schema({
       ],
    },
    compnanyName: String,
-   role: {
-      type: String,
-      enum: ['supplier', 'buyer'],
-      required: 'Role is required',
-   },
    hashPassword: {
       type: String,
       required: 'Password is required',

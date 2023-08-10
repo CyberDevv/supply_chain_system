@@ -44,7 +44,7 @@ export const login = asyncHandler(async (req, res) => {
 
 // register controller
 export const register = asyncHandler(async (req, res) => {
-   const { name, email, companyName, password, confirmPassword, role } =
+   const { name, email, companyName, password, confirmPassword } =
       req.body;
 
    // compare password
@@ -61,7 +61,6 @@ export const register = asyncHandler(async (req, res) => {
       companyName,
       email,
       hashPassword: bcrypt.hashSync(password, 14),
-      role: role.toLowerCase(),
       companyName,
    }).save();
 

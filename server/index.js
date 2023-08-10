@@ -35,7 +35,7 @@ app.use(requestLogger);
 // routes
 app.use('/ping', (req, res) => res.json({ msg: 'pong' }));
 app.use('/auth', authRoutes);
-app.use('/orders', ordersRoutes);
+app.use('/orders', ordersRoutes, loginRequired);
 app.use(error404);
 
 // error handler
