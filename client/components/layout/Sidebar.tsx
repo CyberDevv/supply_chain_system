@@ -8,7 +8,7 @@ import { useRouter } from 'next/router';
 
 const Navbar = () => {
    return (
-      <nav className='w-[270px] py-20 h-screen bg-gray-900'>
+      <nav className='w-[270px] py-20 h-screen bg-gray-900 fixed'>
          <h4 className='px-8 text-xl font-bold text-gray-300'>SupplyChain</h4>
 
          <div className='h-full pb-10 col-between'>

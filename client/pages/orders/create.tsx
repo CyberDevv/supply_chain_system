@@ -13,6 +13,10 @@ const Create = () => {
    const [customerName, setCustomerName] = React.useState('');
    const [customerEmail, setCustomerEmail] = React.useState('');
    const [shippingAddress, setshippingAddress] = React.useState('');
+   const [originAddress, setoriginAddress] = React.useState('');
+   const [shipmentType, setshipmentType] = React.useState('');
+   const [shipmentWeight, setshipmentWeight] = React.useState('');
+   const [shipmentCost, setshipmentCost] = React.useState('');
    const [orderDate, setorderDate] = React.useState('');
    const [paymentMethod, setpaymentMethod] = React.useState('');
    const [orderStatus, setorderStatus] = React.useState('');
@@ -50,7 +54,7 @@ const Create = () => {
       setOpen(false);
    };
 
-   const handleCreateElection = async () => {
+   const handleCreateOrder = async () => {
       setIsLoading(true);
 
       if (
@@ -60,6 +64,10 @@ const Create = () => {
          !orderDate ||
          !paymentMethod ||
          !orderStatus ||
+         !originAddress ||
+         !shipmentType ||
+         !shipmentWeight ||
+         !shipmentCost ||
          products.length === 0
       ) {
          handleOpen('Please fill in all the fields', 'error');
@@ -116,6 +124,10 @@ const Create = () => {
                orderDate: orderDatetamp,
                paymentMethod,
                orderStatus,
+               originAddress,
+               shipmentType,
+               shipmentWeight,
+               shipmentCost,
                products,
             })
             .then((res) => {
@@ -128,6 +140,10 @@ const Create = () => {
                setorderDate('');
                setpaymentMethod('');
                setorderStatus('');
+               setoriginAddress('');
+               setshipmentType('');
+               setshipmentWeight('');
+               setshipmentCost('');
                setProducts([]);
             })
             .catch((err) => {
@@ -206,6 +222,40 @@ const Create = () => {
 
                <div className='grid grid-cols-2 gap-x-20'>
                   <Input
+                     label='Origin Address'
+                     placeholder='Origin Address'
+                     type='text'
+                     value={originAddress}
+                     setValue={setoriginAddress}
+                  />
+                  <Input
+                     label='Shipment Type'
+                     placeholder='Shipment Type'
+                     type='text'
+                     value={shipmentType}
+                     setValue={setshipmentType}
+                  />
+               </div>
+
+               <div className='grid grid-cols-2 gap-x-20'>
+                  <Input
+                     label='Shipment Weight'
+                     placeholder='Shipment Weight'
+                     type='number'
+                     value={shipmentWeight}
+                     setValue={setshipmentWeight}
+                  />
+                  <Input
+                     label='Shipment Cost'
+                     placeholder='Shipment Cost'
+                     type='number'
+                     value={shipmentCost}
+                     setValue={setshipmentCost}
+                  />
+               </div>
+
+               <div className='grid grid-cols-2 gap-x-20'>
+                  <Input
                      label='Payment Method'
                      value={paymentMethod}
                      setValue={setpaymentMethod}
@@ -277,7 +327,7 @@ const Create = () => {
                <div className='w-full !mt-20 center'>
                   <LoadingButton
                      loading={isLoading}
-                     onClick={handleCreateElection}
+                     onClick={handleCreateOrder}
                      className='px-8 py-2 font-semibold text-gray-100 normal-case rounded-md bg-primary'
                   >
                      Save

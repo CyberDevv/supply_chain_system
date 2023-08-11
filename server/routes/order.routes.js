@@ -17,6 +17,6 @@ router.route('/:orderId').get(getOrder).patch(updateOrder);
 router
    .route('/:orderId/tracking')
    .get(getTrackingOrder)
-   .patch(updateTrackingOrder);
+   .post(updateTrackingOrder);
 
 export default router;

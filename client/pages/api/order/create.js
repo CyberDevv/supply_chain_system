@@ -11,6 +11,10 @@ export default async function handler(req, res) {
       paymentMethod,
       orderStatus,
       products,
+      originAddress,
+      shipmentType,
+      shipmentWeight,
+      shipmentCost,
    } = req.body;
 
    const { _token } = parseCookies({ req });
@@ -23,6 +27,10 @@ export default async function handler(req, res) {
       orderDate,
       paymentMethod,
       orderStatus,
+      originAddress,
+      shipmentType,
+      shipmentWeight,
+      shipmentCost,
       products,
    })
       .then((response) => {

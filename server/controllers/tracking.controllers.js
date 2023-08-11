@@ -6,7 +6,11 @@ import Tracking from '../models/tracking.models';
 
 //  get tracking order controller
 export const getTrackingOrder = asyncHandler(async (req, res) => {
-   const tracking = await Tracking.find({ orderId: req.params.orderId });
+   console.log('req.params.orderId >>>>>', req.params.orderId);
+
+   const tracking = await Tracking.find({ orderId: req.params.orderId }).sort({
+      timestamp: 1,
+   });
 
    if (!tracking) throw new BadRequestError('Tracking information not found');
 

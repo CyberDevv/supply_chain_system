@@ -7,7 +7,6 @@ import {
    ThemeProvider,
 } from '@mui/material';
 import type { AppProps } from 'next/app';
-import 'react-toastify/dist/ReactToastify.css';
 
 declare module '@mui/material/styles' {
    interface BreakpointOverrides {

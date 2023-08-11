@@ -1,7 +1,7 @@
 import Layout from '@/components/layout';
-import React from 'react';
 import Person3OutlinedIcon from '@mui/icons-material/Person3Outlined';
 import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
+import React from 'react';
 
 const Candidate_details = () => {
    return (

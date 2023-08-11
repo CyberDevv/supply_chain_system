@@ -1,15 +1,19 @@
+import { Input } from '@/components/Input';
+import TravelHistory from '@/components/TravelHistory';
 import Layout from '@/components/layout';
+import { LoadingButton } from '@mui/lab';
 import { Box, Button, Step, StepLabel, Stepper } from '@mui/material';
+import Modal from '@mui/material/Modal';
 import StepConnector, {
    stepConnectorClasses,
 } from '@mui/material/StepConnector';
-import { styled } from '@mui/material/styles';
-import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
-import Typography from '@mui/material/Typography';
+import Tabs from '@mui/material/Tabs';
+import { styled } from '@mui/material/styles';
+import axios from 'axios';
+import moment from 'moment';
+import { useRouter } from 'next/router';
 import React from 'react';
-import TravelHistory from '@/components/TravelHistory';
-import Link from 'next/link';
 
 interface TabPanelProps {
    children?: React.ReactNode;
@@ -30,7 +34,7 @@ function CustomTabPanel(props: TabPanelProps) {
       >
          {value === index && (
             <Box sx={{ p: 3 }}>
-               <Typography>{children}</Typography>
+               <>{children}</>
             </Box>
          )}
       </div>
@@ -60,59 +64,103 @@ const QontoConnector = styled(StepConnector)(({ theme }) => ({
 }));
 
 export default function Home() {
-   const [searchValue, setSearchValue] = React.useState<String>('');
    const [value, setValue] = React.useState(0);
+   const [open, setOpen] = React.useState(true);
+   const [orderId, setOrderId] = React.useState('');
+   const [orderDetails, setOrderDetails] = React.useState<any[]>([]);
+   const [orderDetails2, setOrderDetails2] = React.useState<any[]>([]);
+   const [isLoading, setIsLoading] = React.useState(false);
+
+   const router = useRouter();
+
+   React.useEffect(() => {
+      if (!orderId) {
+         setOpen(true);
+      }
+   }, []);
+
+   const handleClickOpen = () => {
+      setOpen(true);
+   };
+
+   const handleClose = () => {
+      orderDetails && setOpen(false);
+   };
 
    const handleChange = (event: React.SyntheticEvent, newValue: number) => {
       setValue(newValue);
    };
 
-   const steps = [
-      {
-         label: 'Order Recieved',
-         date: 'August 1st, 2023',
-      },
-      {
-         label: 'On Transit',
-         date: 'August 1st, 2023',
-      },
-      {
-         label: 'On Transit',
-         date: 'August 1st, 2023',
-      },
-      {
-         label: 'Delevered',
-         date: '...',
-      },
-   ];
+   const steps = orderDetails
+      ? orderDetails?.map((order) => {
+           return {
+              label: order?.status,
+              date: moment(order?.timestamps).format('LL'),
+           };
+        })
+      : [];
+
+   const handleGetTrackingDetials = () => {
+      setIsLoading(true);
+
+      axios
+         .post('/api/order/getTrackingDetails', { orderId })
+         .then((res) => {
+            setOrderDetails(res?.data);
+            axios
+               .post('/api/order/getOrder', { orderId })
+               .then((res) => {
+                  setIsLoading(false);
+
+                  setOrderDetails2(res?.data);
+                  setOpen(false);
+               })
+               .catch((err) => {
+                  setIsLoading(false);
+                  console.log('errr >>>', err.response);
+               });
+         })
+         .catch((err) => {
+            setIsLoading(false);
+            console.log('errr >>>', err.response);
+         });
+   };
 
    return (
-      <Layout title='Vote'>
+      <Layout title='Tracking'>
          <section>
             <h1 className='text-2xl font-bold tracking-wider'>
                Track your Package
             </h1>
 
             <div className='mt-8 between'>
-               <h4 className=''>Package 0222313334</h4>
+               <h4 className=''>Package #{orderId}</h4>
                <Button
                   className='text-base normal-case text-violet-400'
                   variant='text'
+                  onClick={handleClickOpen}
                >
                   Track another Package
                </Button>
             </div>
 
             <div className='mt-4 space-y-2 text-center'>
-               <h2 className='text-3xl font-bold'>In Transit</h2>
+               <h2 className='text-3xl font-bold'>
+                  {
+                     // get the status of the last object in the orderDetails array
+                     orderDetails[orderDetails.length - 1]?.status
+                  }
+               </h2>
                <p className='tracking-wide'>
-                  {' '}
-                  Estimated Delivery: Wednesday Aug 9, 2023
+                  Status: {orderDetails2?.orderStatus}
+               </p>
+               <p className='tracking-wide'>
+                  Payment Method: {orderDetails2?.paymentMethod}
                </p>
             </div>
 
             <Stepper
-               activeStep={2}
+               activeStep={orderDetails?.length}
                alternativeLabel
                className='my-10'
                connector={<QontoConnector />}
@@ -144,11 +192,15 @@ export default function Home() {
             <div className='px-10 between'>
                <div className='text-center'>
                   <h5 className='text-sm'>From</h5>
-                  <h5 className='font-medium'>Lagos, Nigeria</h5>
+                  <h5 className='font-medium'>
+                     {orderDetails2?.originAddress}
+                  </h5>
                </div>
                <div className='text-center'>
-                  <h5 classNametext-sm=''>To</h5>
-                  <h5 className='font-medium'>Abuja, Nigeria</h5>
+                  <h5 className='text-sm'>To</h5>
+                  <h5 className='font-medium'>
+                     {orderDetails2?.shippingAddress}
+                  </h5>
                </div>
             </div>
 
@@ -183,7 +235,7 @@ export default function Home() {
                <CustomTabPanel value={value} index={0}>
                   <div>
                      <h4 className='mb-4 text-xl font-bold'>Travel History</h4>
-                     <TravelHistory />
+                     <TravelHistory data={orderDetails} />
                   </div>
                </CustomTabPanel>
                <CustomTabPanel value={value} index={1}>
@@ -192,21 +244,57 @@ export default function Home() {
                      <div className='mt-4 space-y-4'>
                         <div className='flex justify-between'>
                            <h5 className='text-sm'>Shipment Type</h5>
-                           <h5 className='font-medium'>Package</h5>
+                           <h5 className='font-medium'>
+                              {orderDetails2?.shipmentType}
+                           </h5>
                         </div>
                         <div className='flex justify-between'>
                            <h5 className='text-sm'>Shipment Weight</h5>
-                           <h5 className='font-medium'>2.5kg</h5>
+                           <h5 className='font-medium'>
+                              {orderDetails2?.shipmentWeight}kg
+                           </h5>
                         </div>
                         <div className='flex justify-between'>
                            <h5 className='text-sm'>Shipment Cost</h5>
-                           <h5 className='font-medium'>$ 20</h5>
+                           <h5 className='font-medium'>
+                              ₦{orderDetails2?.shipmentCost}
+                           </h5>
                         </div>
                      </div>
                   </div>
                </CustomTabPanel>
             </Box>
          </section>
+
+         <Modal onClose={handleClose} open={open} className='center'>
+            <div className='p-10 bg-gray-900 rounded-2xl'>
+               <Button
+                  onClick={() => router.back()}
+                  className='px-0 py-1 mb-4 text-sm text-gray-400 normal-case rounded-md'
+               >
+                  Back
+               </Button>
+
+               <h4 className='mb-4 text-lg font-bold tracking-wide text-gray-300'>
+                  Input order id
+               </h4>
+
+               <Input
+                  type='text'
+                  label='Order Id'
+                  placeholder='12212343242'
+                  setValue={setOrderId}
+                  value={orderId}
+               />
+               <LoadingButton
+                  loading={isLoading}
+                  className='float-right mt-4 text-sm text-gray-200 normal-case'
+                  onClick={handleGetTrackingDetials}
+               >
+                  Proceed
+               </LoadingButton>
+            </div>
+         </Modal>
       </Layout>
    );
 }

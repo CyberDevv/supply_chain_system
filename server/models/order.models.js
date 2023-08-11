@@ -22,6 +22,22 @@ const orderSchema = new mongoose.Schema({
       type: String,
       required: true,
    },
+   originAddress: {
+      type: String,
+      required: true,
+   },
+   shipmentType: {
+      type: String,
+      required: true,
+   },
+   shipmentWeight: {
+      type: Number,
+      required: true,
+   },
+   shipmentCost: {
+      type: Number,
+      required: true,
+   },
    products: [
       {
          name: {

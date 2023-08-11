@@ -1,6 +1,7 @@
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
+import moment from 'moment';
 
-const TravelHistory = () => {
+const TravelHistory = ({ data }: { data: any }) => {
    const columns: GridColDef[] = [
       { field: 'id', headerName: 'id', width: 0 },
       {
@@ -31,22 +32,23 @@ const TravelHistory = () => {
       },
    ];
 
-   const rows = [
-      {
-         id: 1,
-         status: 'On transit',
-         date: '01/07/2023 05:40PM',
-         location: 'Apapa, Lagos, Nig.',
-         activity: 'Order Processed',
-      },
-      {
-         id: 2,
-         status: 'Shipped',
-         date: '01/07/2023 05:40PM',
-         location: 'Apapa, Lagos, Nig.',
-         activity: 'Order Processed',
-      },
-   ];
+   type Row = {
+      _id: string;
+      status: string;
+      location: string;
+      timestamp: string;
+   };
+   const rows: Row[] = data
+      ? data?.map((row: Row) => {
+           return {
+              id: row?._id,
+              status: row?.status,
+              date: moment(row?.timestamp).format('DD/MM/YYYY hh:mmA'),
+              location: row?.location,
+              activity: 'Order Processed',
+           };
+        })
+      : [];
 
    return (
       <DataGrid
@@ -59,6 +61,14 @@ const TravelHistory = () => {
          disableColumnMenu
          rowHeight={70}
          columnVisibilityModel={{ id: false }}
+         sx={{
+            '& .MuiDataGrid-columnHeaders': {
+               backgroundColor: 'rgb(55 65 81)',
+               fontWeight: '700',
+               fontSize: '1rem',
+            },
+            '& .MuiDataGrid-row': {},
+         }}
       />
    );
 };
