@@ -4,20 +4,30 @@ import { swrfetcher } from '@/utils/swrFetcher';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import PostAddIcon from '@mui/icons-material/PostAdd';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import { LoadingButton } from '@mui/lab';
-import { Box, Button, Dialog } from '@mui/material';
+import { Box, Button, Dialog, Skeleton } from '@mui/material';
 import { DataGrid, GridActionsCellItem, GridColDef } from '@mui/x-data-grid';
 import axios from 'axios';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import React from 'react';
-import useSwr from 'swr';
+import { default as useSWR, default as useSwr } from 'swr';
 import { Input } from '../profile';
 
 const OrderOverview = () => {
    const router = useRouter();
 
-   const { data } = useSwr(`/api/order/orderList`, swrfetcher);
+   const { data, isValidating } = useSwr(`/api/order/orderList`, swrfetcher);
+
+   const { data: currentUser } = useSWR('user', (key) => {
+      const value = localStorage.getItem('userDetails');
+      !!value ? JSON.parse(value) : undefined;
+
+      if (!value) {
+         router.push('/auth/login');
+      }
+   });
 
    const [trackingModal, setTrackingModal] = React.useState(false);
    const [status, setStatus] = React.useState('');
@@ -52,28 +62,29 @@ const OrderOverview = () => {
          });
    };
 
-   const rows: any = data
-      ? data?.map((row: any, index: number) => {
-           let productQuantity: number = 0;
-           row?.products?.map((product: any) => {
-              productQuantity += product?.quantity;
-              return productQuantity;
-           });
+   const rows: any =
+      data && currentUser
+         ? data?.map((row: any, index: number) => {
+              let productQuantity: number = 0;
+              row?.products?.map((product: any) => {
+                 productQuantity += product?.quantity;
+                 return productQuantity;
+              });
 
-           return {
-              id: index + 1,
-              orderId: row?._id,
-              custermerName: row?.customerName,
-              email: row?.customerEmail,
-              destination: row?.shippingAddress,
-              method: row?.paymentMethod,
-              quantity: productQuantity,
-              date: row?.orderDate,
-              status: row?.orderStatus,
-              origin: row?.originAddress,
-           };
-        })
-      : [];
+              return {
+                 id: index + 1,
+                 orderId: row?._id,
+                 custermerName: row?.customerName,
+                 email: row?.customerEmail,
+                 destination: row?.shippingAddress,
+                 method: row?.paymentMethod,
+                 quantity: productQuantity,
+                 date: row?.orderDate,
+                 status: row?.orderStatus,
+                 origin: row?.originAddress,
+              };
+           })
+         : [];
 
    // datagrid columns
    const columns: GridColDef[] = [
@@ -132,6 +143,15 @@ const OrderOverview = () => {
             <>
                <strong>
                   <GridActionsCellItem
+                     icon={<RemoveRedEyeIcon />}
+                     label='View'
+                     onClick={() => {
+                        router.push(`/tracking?id=${params?.row?.orderId}`);
+                     }}
+                  />
+               </strong>
+               <strong>
+                  <GridActionsCellItem
                      icon={<PostAddIcon />}
                      label='Add Tracking'
                      onClick={() => {
@@ -145,7 +165,9 @@ const OrderOverview = () => {
                      icon={<EditIcon />}
                      label='Edit'
                      onClick={() =>
-                        router.push(`/orders/${params?.row?.orderId}`)
+                        router.push(
+                           `/orders/create?edit=true&orderId=${params?.row?.orderId}`
+                        )
                      }
                   />
                </strong>
@@ -176,28 +198,32 @@ const OrderOverview = () => {
             </div>
 
             <Box className='mt-10'>
-               <DataGrid
-                  rows={rows}
-                  columns={columns}
-                  autoHeight
-                  density='comfortable'
-                  disableColumnMenu
-                  disableColumnFilter
-                  disableColumnSelector
-                  disableRowSelectionOnClick
-                  hideFooter
-                  rowSelection={false}
-                  className='mt-4'
-                  editMode='row'
-                  sx={{
-                     '& .MuiDataGrid-columnHeaders': {
-                        backgroundColor: 'rgb(55 65 81)',
-                        fontWeight: '700',
-                        fontSize: '1rem',
-                     },
-                     '& .MuiDataGrid-row': {},
-                  }}
-               />
+               {isValidating ? (
+                  <Skeleton width={'100%'} height={200} />
+               ) : (
+                  <DataGrid
+                     rows={rows}
+                     columns={columns}
+                     autoHeight
+                     density='comfortable'
+                     disableColumnMenu
+                     disableColumnFilter
+                     disableColumnSelector
+                     disableRowSelectionOnClick
+                     hideFooter
+                     rowSelection={false}
+                     className='mt-4'
+                     editMode='row'
+                     sx={{
+                        '& .MuiDataGrid-columnHeaders': {
+                           backgroundColor: 'rgb(55 65 81)',
+                           fontWeight: '700',
+                           fontSize: '1rem',
+                        },
+                        '& .MuiDataGrid-row': {},
+                     }}
+                  />
+               )}
             </Box>
          </section>
 

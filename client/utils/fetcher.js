@@ -27,10 +27,10 @@ export async function fetcher(USER_TOKEN, method, url, data) {
          });
 
       return response;
-   } else if (method === 'PUT') {
+   } else if (method === 'PATCH') {
       // put data to server
       const response = await axios
-         .put(`${process.env.NEXT_PUBLIC_BASE_URL}${url}`, data, {
+         .patch(`${process.env.NEXT_PUBLIC_BASE_URL}${url}`, data, {
             headers: {
                Authorization: `Bearer ${USER_TOKEN}`,
             },

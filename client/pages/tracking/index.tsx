@@ -1,8 +1,9 @@
 import { Input } from '@/components/Input';
 import TravelHistory from '@/components/TravelHistory';
+import { useToast } from '@/components/hooks/useToast';
 import Layout from '@/components/layout';
 import { LoadingButton } from '@mui/lab';
-import { Box, Button, Step, StepLabel, Stepper } from '@mui/material';
+import { Box, Button, Divider, Step, StepLabel, Stepper } from '@mui/material';
 import Modal from '@mui/material/Modal';
 import StepConnector, {
    stepConnectorClasses,
@@ -12,6 +13,7 @@ import Tabs from '@mui/material/Tabs';
 import { styled } from '@mui/material/styles';
 import axios from 'axios';
 import moment from 'moment';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import React from 'react';
 
@@ -70,8 +72,25 @@ export default function Home() {
    const [orderDetails, setOrderDetails] = React.useState<any[]>([]);
    const [orderDetails2, setOrderDetails2] = React.useState<any[]>([]);
    const [isLoading, setIsLoading] = React.useState(false);
+   const [currentUser, setCurrentUser] = React.useState();
+
+   // get currentuser from localstorage
+   React.useEffect(() => {
+      const user = localStorage.getItem('userDetails');
+      setCurrentUser(JSON.parse(user));
+   }, []);
 
    const router = useRouter();
+
+   const { handleOpen, Toast } = useToast();
+
+   const { id } = router.query;
+
+   React.useEffect(() => {
+      if (id) {
+         setOrderId(id);
+      }
+   }, [id]);
 
    React.useEffect(() => {
       if (!orderId) {
@@ -84,7 +103,7 @@ export default function Home() {
    };
 
    const handleClose = () => {
-      orderDetails && setOpen(false);
+      orderDetails.length > 0 && setOpen(false);
    };
 
    const handleChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -106,28 +125,39 @@ export default function Home() {
       axios
          .post('/api/order/getTrackingDetails', { orderId })
          .then((res) => {
-            setOrderDetails(res?.data);
-            axios
-               .post('/api/order/getOrder', { orderId })
-               .then((res) => {
-                  setIsLoading(false);
+            console.log('res?.data >>>>', res?.data);
 
-                  setOrderDetails2(res?.data);
-                  setOpen(false);
-               })
-               .catch((err) => {
-                  setIsLoading(false);
-                  console.log('errr >>>', err.response);
-               });
+            // check if res?.data has value
+            if (res?.data?.length > 0) {
+               axios
+                  .post('/api/order/getOrder', { orderId })
+                  .then((res) => {
+                     setIsLoading(false);
+
+                     setOrderDetails2(res?.data);
+                     setOpen(false);
+                  })
+                  .catch((err) => {
+                     setIsLoading(false);
+                     handleOpen(err.response?.error?.msg, 'error');
+                     console.log('errr >>>', err.response);
+                  });
+               setOrderDetails(res?.data);
+            } else {
+               handleOpen('Order has no tracking', 'info');
+               setIsLoading(false);
+            }
          })
          .catch((err) => {
             setIsLoading(false);
             console.log('errr >>>', err.response);
+            handleOpen(err.response?.error?.msg, 'error');
          });
    };
 
    return (
       <Layout title='Tracking'>
+         <Toast />
          <section>
             <h1 className='text-2xl font-bold tracking-wider'>
                Track your Package
@@ -288,11 +318,26 @@ export default function Home() {
                />
                <LoadingButton
                   loading={isLoading}
-                  className='float-right mt-4 text-sm text-gray-200 normal-case'
+                  fullWidth
+                  className='mt-4 text-sm text-white normal-case bg-violet-600 center'
                   onClick={handleGetTrackingDetials}
                >
                   Proceed
                </LoadingButton>
+               {!currentUser && (
+                  <>
+                     <Divider className='w-full my-8'>or</Divider>
+
+                     <Link href='/auth/login'>
+                        <Button
+                           fullWidth
+                           className='text-sm text-white normal-case bg-violet-600 center'
+                        >
+                           Login
+                        </Button>
+                     </Link>
+                  </>
+               )}
             </div>
          </Modal>
       </Layout>
