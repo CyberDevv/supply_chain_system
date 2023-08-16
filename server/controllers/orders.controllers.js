@@ -58,16 +58,11 @@ export const getAllOrders = asyncHandler(async (req, res) => {
 //  get an order controller
 export const getOrder = asyncHandler(async (req, res) => {
    const { orderId } = req.params;
-   const { _id } = req.user;
 
    const order = await Orders.findById(orderId);
 
    if (order) {
-      if (order.user.toString() === _id.toString()) {
-         res.json(order);
-      } else {
-         throw new UnauthenticatedError('Not authorized to access this order');
-      }
+      res.json(order);
    } else {
       throw new BadRequestError('Order not found');
    }
@@ -86,6 +81,10 @@ export const updateOrder = asyncHandler(async (req, res) => {
             customerName,
             customerEmail,
             shippingAddress,
+            originAddress,
+            shipmentType,
+            shipmentWeight,
+            shipmentCost,
             orderDate,
             paymentMethod,
             orderStatus,
@@ -99,6 +98,10 @@ export const updateOrder = asyncHandler(async (req, res) => {
          order.paymentMethod = paymentMethod || order.paymentMethod;
          order.orderStatus = orderStatus || order.orderStatus;
          order.products = products || order.products;
+         order.originAddress = originAddress || order.originAddress;
+         order.shipmentType = shipmentType || order.shipmentType;
+         order.shipmentWeight = shipmentWeight || order.shipmentWeight;
+         order.shipmentCost = shipmentCost || order.shipmentCost;
 
          const updatedOrder = await order.save();
 

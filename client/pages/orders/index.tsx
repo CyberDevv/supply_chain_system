@@ -27,6 +27,7 @@ const OrderOverview = () => {
       if (!value) {
          router.push('/auth/login');
       }
+      return value
    });
 
    const [trackingModal, setTrackingModal] = React.useState(false);

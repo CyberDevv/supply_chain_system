@@ -3,8 +3,7 @@ pragma solidity ^0.8.0;
 
 contract SupplyChain {
     struct Order {
-        uint256 orderId;
-        string customerName;
+        string orderId;
         string product;
         uint256 quantity;
         uint256 price;
@@ -13,62 +12,59 @@ contract SupplyChain {
     }
 
     struct Tracking {
-        uint256 orderId;
+        string orderId;
         string status;
         string location;
         uint256 timestamp;
     }
 
-    mapping(uint256 => Order) public orders;
-    mapping(uint256 => Tracking[]) public orderTrackings;
+    mapping(string => Order) public orders;
+    mapping(string => Tracking[]) public orderTrackings;
     uint256 public orderCount;
 
     event OrderCreated(
-        uint256 orderId,
-        string customerName,
+        string orderId,
         string product,
         uint256 quantity,
         uint256 price,
         string status,
         address createdBy
     );
-    event OrderUpdated(uint256 orderId, string status);
+    event OrderUpdated(string orderId, string status);
     event TrackingUpdated(
-        uint256 orderId,
+        string orderId,
         string status,
         string location,
         uint256 timestamp
     );
 
     function createOrder(
-        string memory _customerName,
+        string memory _orderId,
         string memory _product,
         uint256 _quantity,
-        uint256 _price
+        uint256 _price,
+        string memory _status
     ) public {
-        orderCount++;
-        orders[orderCount] = Order(
-            orderCount,
-            _customerName,
+        orders[_orderId] = Order(
+            _orderId,
             _product,
             _quantity,
             _price,
-            "pending",
+            _status,
             msg.sender
         );
         emit OrderCreated(
-            orderCount,
-            _customerName,
+            _orderId,
             _product,
             _quantity,
             _price,
-            "pending",
+            _status,
             msg.sender
         );
     }
 
-    function updateOrderStatus(uint256 _orderId, string memory _status) public {
-        require(_orderId <= orderCount, "Invalid order ID");
+    function updateOrderStatus(string memory _orderId, string memory _status) public {
+        // require(_orderId <= orderCount, "Invalid order ID");
         Order storage order = orders[_orderId];
         require(
             order.createdBy == msg.sender,
@@ -79,7 +75,7 @@ contract SupplyChain {
     }
 
     function updateTracking(
-        uint256 _orderId,
+        string memory _orderId,
         string memory _status,
         string memory _location
     ) public {
@@ -91,7 +87,7 @@ contract SupplyChain {
     }
 
     function getTracking(
-        uint256 _orderId
+        string memory _orderId
     ) public view returns (Tracking[] memory) {
         return orderTrackings[_orderId];
     }
